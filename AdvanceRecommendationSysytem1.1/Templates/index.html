@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnCraft - Personalized Learning Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-graduation-cap text-primary"></i>
+                LearnCraft
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div id="user-info" class="nav-item d-none">
+                    <span class="navbar-text me-3">Welcome, <span id="current-user"></span></span>
+                    <button class="btn btn-sm btn-outline-primary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <div id="landing-page" class="container-fluid">
+        <section class="hero-section text-center py-5">
+            <div class="container">
+                <h1 class="display-4 fw-bold mb-4 text-primary">Welcome to LearnCraft</h1>
+                <p class="lead mb-5">Personalized learning powered by intelligent AI recommendations</p>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                                <h5>AI Recommendations</h5>
+                                <p class="text-muted">Smart algorithms suggest the perfect next quiz based on your learning patterns</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                                <h5>Performance Analytics</h5>
+                                <p class="text-muted">Track your progress with detailed insights and visualizations</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-user-graduate fa-3x text-info mb-3"></i>
+                                <h5>Personalized Learning</h5>
+                                <p class="text-muted">Adapted to your learning style, skill level, and preferences</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Login Section -->
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card border-primary shadow-lg">
+                            <div class="card-header bg-primary text-white text-center">
+                                <h4><i class="fas fa-sign-in-alt"></i> Student Login</h4>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="mb-3">
+                                    <label for="student-select" class="form-label">Select Your Student ID:</label>
+                                    <select class="form-select form-select-lg" id="student-select">
+                                        <option value="">Choose your Student ID...</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary btn-lg w-100" onclick="loginStudent()">
+                                    <i class="fas fa-rocket"></i> Start Learning Journey
+                                </button>
+                                <div class="mt-3 p-3 bg-light rounded">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i>
+                                        Demo students available: STU_0001 through STU_0005. Each has unique learning profiles and performance history.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Stats -->
+        <section class="stats-section py-4 bg-light">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h3 class="text-primary fw-bold">1,000+</h3>
+                        <p class="text-muted">Students</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-success fw-bold">60+</h3>
+                        <p class="text-muted">Quizzes</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-info fw-bold">20+</h3>
+                        <p class="text-muted">Subjects</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-warning fw-bold">50K+</h3>
+                        <p class="text-muted">Interactions</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="dashboard" class="container mt-4 d-none">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-tachometer-alt"></i> Learning Dashboard</h2>
+                    <div>
+                        <button class="btn btn-success me-2" onclick="showQuizPage()">
+                            <i class="fas fa-plus"></i> Take Quiz
+                        </button>
+                        <button class="btn btn-info" onclick="showAnalytics()">
+                            <i class="fas fa-chart-bar"></i> View Analytics
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Profile -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-user-circle"></i> Your Learning Profile</h5>
+                    </div>
+                    <div class="card-body" id="student-profile">
+                        <!-- Profile details will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="row mb-4" id="performance-metrics">
+            <!-- Metrics cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Recommendations -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb"></i> AI-Powered Recommendations</h5>
+                    </div>
+                    <div class="card-body" id="recommendations-container">
+                        <!-- Recommendations will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="fas fa-trophy"></i> Recent Activity</h6>
+                    </div>
+                    <div class="card-body" id="recent-activity">
+                        <!-- Recent activity will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quiz-page" class="container mt-4 d-none">
+        <!-- Quiz Setup -->
+        <div id="quiz-setup" class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4><i class="fas fa-pencil-alt"></i> Start a New Quiz</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="quiz-topic" class="form-label">Topic</label>
+                                <select class="form-select" id="quiz-topic" onchange="updateQuizInfo()">
+                                    <option value="">Select a topic...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="quiz-difficulty" class="form-label">Difficulty Level</label>
+                                <select class="form-select" id="quiz-difficulty" onchange="updateQuizInfo()">
+                                    <option value="">Select difficulty...</option>
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confidence-level" class="form-label">How confident do you feel about this topic?</label>
+                            <select class="form-select" id="confidence-level">
+                                <option value="">Select confidence level...</option>
+                                <option value="1">1 - Not confident at all</option>
+                                <option value="2">2 - Slightly confident</option>
+                                <option value="3">3 - Moderately confident</option>
+                                <option value="4">4 - Very confident</option>
+                                <option value="5">5 - Extremely confident</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded" id="quiz-info">
+                            <h6><i class="fas fa-info-circle"></i> Quiz Information</h6>
+                            <p class="mb-0 text-muted">Select a topic and difficulty to see quiz details</p>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success btn-lg flex-grow-1" onclick="startQuiz()">
+                                <i class="fas fa-play"></i> Start Quiz
+                            </button>
+                            <button class="btn btn-secondary" onclick="showDashboard()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Taking Interface -->
+        <div id="quiz-taking" class="d-none">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0"><span id="current-topic"></span> - <span id="current-difficulty"></span></h5>
+                                <small>Question <span id="question-counter">1</span> of <span id="total-questions">5</span></small>
+                            </div>
+                            <div class="text-end">
+                                <div class="timer-display">
+                                    <i class="fas fa-clock"></i>
+                                    <span id="quiz-timer">02:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-4">
+                                <h4 id="question-text" class="mb-4">Question will appear here...</h4>
+                                <div id="answer-options" class="d-grid gap-2">
+                                    <!-- Answer options will be populated by JavaScript -->
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-outline-secondary" onclick="previousQuestion()" id="prev-btn" disabled>
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </button>
+                                <button class="btn btn-primary" onclick="nextQuestion()" id="next-btn" disabled>
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <button class="btn btn-success d-none" onclick="finishQuiz()" id="finish-btn">
+                                    <i class="fas fa-check"></i> Finish Quiz
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Results Page -->
+    <div id="results-page" class="container mt-4 d-none">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg">
+                    <div class="card-header text-white text-center" id="results-header">
+                        <h3><i class="fas fa-trophy"></i> Quiz Completed!</h3>
+                    </div>
+                    <div class="card-body p-4" id="results-content">
+                        <!-- Results will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Page -->
+    <div id="analytics-page" class="container mt-4 d-none">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-chart-bar"></i> Performance Analytics</h2>
+                    <button class="btn btn-primary" onclick="showDashboard()">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Content -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-chart-pie"></i> Topic Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="topic-performance-chart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-chart-line"></i> Learning Progress</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="progress-chart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5><i class="fas fa-table"></i> Detailed Performance Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" id="analytics-table">
+                            <!-- Table will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 LearnCraft - Personalized Quiz Recommendation System</p>
+            <small class="text-muted">Powered by AI and Machine Learning</small>
+        </div>
+    </footer>
+
+    <!-- Include JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Performance Analytics - LearnCraft{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-bar"></i> Performance Analytics for {{ student_id }}</h2>
+        <p class="text-muted">Detailed insights into your learning journey and progress</p>
+    </div>
+</div>
+
+{% if analytics %}
+<!-- Topic Performance -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-books"></i> Topic-wise Performance</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Topic</th>
+                                <th>Average Score</th>
+                                <th>Attempts</th>
+                                <th>Avg Time (min)</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for topic, data in analytics.topic_performance.items() %}
+                            <tr>
+                                <td>{{ topic|title }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if data.avg_score >= 75 else 'warning' if data.avg_score >= 60 else 'danger' }}">
+                                        {{ data.avg_score }}%
+                                    </span>
+                                </td>
+                                <td>{{ data.attempts }}</td>
+                                <td>{{ data.avg_time }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-{{ 'success' if data.avg_score >= 75 else 'warning' if data.avg_score >= 60 else 'danger' }}" 
+                                             style="width: {{ data.avg_score }}%">
+                                            {{ data.avg_score }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h6><i class="fas fa-star"></i> Your Strengths</h6>
+            </div>
+            <div class="card-body">
+                {% if analytics.strengths %}
+                    {% for topic in analytics.strengths %}
+                        <span class="badge bg-success me-1 mb-1">{{ topic|title }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Complete more quizzes to identify strengths</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h6><i class="fas fa-exclamation-triangle"></i> Areas for Improvement</h6>
+            </div>
+            <div class="card-body">
+                {% if analytics.weaknesses %}
+                    {% for topic in analytics.weaknesses %}
+                        <span class="badge bg-warning me-1 mb-1">{{ topic|title }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Great job! No weak areas identified.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Difficulty Performance -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-layer-group"></i> Difficulty Level Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="difficultyChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5><i class="fas fa-chart-line"></i> Learning Progress Over Time</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="progressChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-info text-center">
+    <h4><i class="fas fa-chart-bar"></i> No Analytics Data Available</h4>
+    <p>Take some quizzes to see your performance analytics here.</p>
+    <a href="{{ url_for('take_quiz') }}" class="btn btn-primary">Take Your First Quiz</a>
+</div>
+{% endif %}
+
+<script>
+// Charts for analytics
+document.addEventListener('DOMContentLoaded', function() {
+    {% if analytics and analytics.difficulty_performance %}
+    // Difficulty Performance Chart
+    const difficultyCtx = document.getElementById('difficultyChart').getContext('2d');
+    new Chart(difficultyCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ analytics.difficulty_performance.keys() | list | tojson }},
+            datasets: [{
+                data: {{ analytics.difficulty_performance.values() | list | tojson }},
+                backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Average Scores by Difficulty'
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    {% if analytics and analytics.score_progression %}
+    // Progress Over Time Chart
+    const progressCtx = document.getElementById('progressChart').getContext('2d');
+    const progressData = {{ analytics.score_progression | tojson }};
+
+    new Chart(progressCtx, {
+        type: 'line',
+        data: {
+            labels: progressData.slice(0, 10).map(item => new Date(item.timestamp).toLocaleDateString()),
+            datasets: [{
+                label: 'Quiz Scores',
+                data: progressData.slice(0, 10).map(item => item.score),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Score Progression (Last 10 Quizzes)'
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}
